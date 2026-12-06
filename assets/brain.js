@@ -326,13 +326,16 @@
     // DSA: contrast fills the tree from the carotids outward, then washes out
     const dye = dsaW > 0.02 ? Math.min(6, modeAge * (mode === 3 ? 1.6 : 6)) : 6;
     if (dsaW > 0.02) {
-      ctx.strokeStyle = "rgb(236, 238, 240)"; ctx.lineCap = "round";
+      // batched: three width bands, one stroke each (hundreds of separate strokes made this view lag)
+      const band = [new Path2D(), new Path2D(), new Path2D()];
       twigs.forEach((tw) => {
         if (tw.depth > dye) return;
         if (occl && !reopened) { const bk = vesselBlocked(tw.v); if (bk === 0 || (bk > 0 && tw.k >= bk)) return; }
-        ctx.globalAlpha = 0.55 * dsaW * fadeK; ctx.lineWidth = tw.w * 1.2;
-        ctx.beginPath(); tw.s.forEach((p, i) => { proj(p[0], p[1], p[2], tmp); i ? ctx.lineTo(tmp.X, tmp.Y) : ctx.moveTo(tmp.X, tmp.Y); }); ctx.stroke();
+        const P = band[tw.w > 0.45 ? 0 : tw.w > 0.25 ? 1 : 2];
+        tw.s.forEach((p, i) => { proj(p[0], p[1], p[2], tmp); i ? P.lineTo(tmp.X, tmp.Y) : P.moveTo(tmp.X, tmp.Y); });
       });
+      ctx.strokeStyle = "rgb(236, 238, 240)"; ctx.lineCap = "butt"; ctx.lineJoin = "round"; ctx.globalAlpha = 0.55 * dsaW * fadeK;
+      [0.75, 0.45, 0.28].forEach((w, i) => { ctx.lineWidth = w; ctx.stroke(band[i]); });
     }
 
     // arteries, with pulses of blood moving outward
@@ -341,14 +344,17 @@
     vessels.forEach((v) => {
       const blk = reopened ? -1 : vesselBlocked(v), on = feat === v.feat;
       const pts = v.s.map((p) => { proj(p[0], p[1], p[2], tmp); return [tmp.X, tmp.Y, tmp.z]; });
-      for (let i = 0; i < pts.length - 1; i++) {
-        const dead = blk >= 0 && i >= blk, depth = 1 - (pts[i][2] + 1) / 2;
-        const vis = gw + dsaW * (v.depth + i / pts.length <= dye ? 1.3 : 0) + (mriW + dtiW) * 0.18;
-        const al = dead ? (0.22 + depth * 0.2) : ((on && gw > 0.5 ? 0.78 : 0.34) + depth * 0.22) * vis;
-        ctx.strokeStyle = dead ? `rgba(130,120,130,${al.toFixed(3)})` : `rgba(${(255 - 19 * dsaW) | 0},${(79 + 159 * dsaW) | 0},${(128 + 112 * dsaW) | 0},${Math.min(1, al).toFixed(3)})`;
-        ctx.lineWidth = (on && gw > 0.5 ? 2.4 : 1.5) * v.w * (0.8 + depth * 0.4) * (1 + dsaW * 0.6);
-        ctx.beginPath(); ctx.moveTo(pts[i][0], pts[i][1]); ctx.lineTo(pts[i + 1][0], pts[i + 1][1]); ctx.stroke();
-      }
+      // one stroke per vessel and state (alive / blocked), using its mid-depth for alpha and width
+      const mid = pts[pts.length >> 1], depth = 1 - (mid[2] + 1) / 2, cut = blk >= 0 ? blk : pts.length - 1;
+      const lw = (on && gw > 0.5 ? 2.4 : 1.5) * v.w * (0.8 + depth * 0.4) * (1 + dsaW * 0.6);
+      const filled = Math.max(0, Math.min(cut, Math.floor((dye - v.depth) * pts.length) + 1));
+      const seg = (a, b, style, w) => { if (b <= a) return; ctx.strokeStyle = style; ctx.lineWidth = w; ctx.beginPath(); ctx.moveTo(pts[a][0], pts[a][1]); for (let i = a + 1; i <= b; i++) ctx.lineTo(pts[i][0], pts[i][1]); ctx.stroke(); };
+      const col = (al) => `rgba(${(255 - 19 * dsaW) | 0},${(79 + 159 * dsaW) | 0},${(128 + 112 * dsaW) | 0},${Math.min(1, Math.max(0, al)).toFixed(3)})`;
+      const base = (on && gw > 0.5 ? 0.78 : 0.34) + depth * 0.22, rest = gw + (mriW + dtiW) * 0.18;
+      ctx.lineJoin = "round";
+      if (dsaW > 0.02) { seg(0, filled, col(base * (rest + dsaW * 1.3)), lw); seg(filled, cut, col(base * rest), lw); }
+      else seg(0, cut, col(base * rest), lw);
+      if (blk >= 0) seg(blk, pts.length - 1, `rgba(130,120,130,${(0.22 + depth * 0.2).toFixed(3)})`, lw);
       const n = pts.length;
       for (let k = 0; k < 2; k++) {
         const pp = (((t * 0.55 + v.phase + k * 0.5 - v.depth * 0.18) % 1) + 1) % 1, idx = Math.floor(pp * (n - 1));
