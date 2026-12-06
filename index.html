@@ -1,0 +1,242 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Dr. Rishu Raj · Doctor, researcher and future neurologist</title>
+  <meta name="description" content="Dr. Rishu Raj, doctor, researcher and future neurologist: journal papers, conference abstracts and the questions behind them, from stroke to epilepsy.">
+  <meta name="theme-color" content="#091417">
+  <meta property="og:title" content="Dr. Rishu Raj · Doctor, researcher and future neurologist">
+  <meta property="og:description" content="Journal papers, conference abstracts and the stories behind them.">
+  <meta property="og:type" content="website">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Geist:wght@300..700&family=Geist+Mono:wght@400;500&family=Bangers&family=Kalam:wght@700&family=Dela+Gothic+One&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+
+  <header class="nav" id="nav">
+    <div class="wrap nav__in">
+      <nav aria-label="Sections" class="seg">
+        <span class="seg__thumb" id="segThumb" aria-hidden="true"></span>
+        <ul class="nav__links" id="navLinks">
+          <li><a href="#home">Home</a></li>
+          <li><a href="#why">Why neurology</a></li>
+          <li><a href="#work">Research areas</a></li>
+          <li><a href="#papers">Papers</a></li>
+          <li><a href="#abstracts">Abstracts &amp; peer review</a></li>
+          <li><a href="#offduty">Off duty</a></li>
+          <li><a href="#contact">Contact</a></li>
+        </ul>
+      </nav>
+      <a class="btn btn--small" href="mailto:rishuraj228@gmail.com">Email Rishu</a>
+      <button class="nav__menu" id="menuBtn" aria-expanded="false" aria-controls="navLinks">Menu</button>
+    </div>
+    <svg class="nav__trace" viewBox="0 0 1000 12" preserveAspectRatio="none" aria-hidden="true">
+      <path id="tracePath" d=""/>
+    </svg>
+  </header>
+
+  <main id="main">
+    <!-- Prologue: a brain made of light -->
+    <section class="hero" id="top" data-page="home" aria-labelledby="hero-h">
+      <canvas id="netbg" aria-hidden="true"></canvas>
+      <canvas id="neural" aria-hidden="true"></canvas>
+      <div class="modes" role="group" aria-label="Brain view">
+        <div class="modes__seg">
+          <button type="button" data-mode="0" aria-pressed="true">Anatomy</button>
+          <button type="button" data-mode="2" aria-pressed="false">DTI</button>
+          <button type="button" data-mode="3" aria-pressed="false">DSA</button>
+        </div>
+        <p class="modes__note" id="modeNote" aria-live="polite"></p>
+      </div>
+      <div class="wrap hero__in">
+        <h1 id="hero-h" class="hero__title hero__enter" style="--d:0">Dr. Rishu Raj</h1>
+        <p class="hero__lede hero__enter" style="--d:1">Doctor, researcher and future neurologist. I'm drawn to the brain's open questions, from how quickly a stroke can be reversed to why its clearance system falters in epilepsy, and I chase them at the bedside and in the evidence.</p>
+        <div class="hero__cta hero__enter" style="--d:2">
+          <a class="btn" href="#papers">View publications</a>
+          <a class="btn btn--ghost" href="#why">Why neurology</a>
+        </div>
+      </div>
+    </section>
+
+    <!-- Chapter 1: Why neurology -->
+    <section class="sec why" id="why" data-page="why" aria-labelledby="why-h">
+      <div class="wrap why__in">
+        <div class="why__text">
+          <p class="eyebrow">Chapter 1 · Why neurology</p>
+          <h2 id="why-h">Two kinds of time</h2>
+          <div class="why__story">
+            <p>With every specialty I tried on, I asked myself the same question: what does this field feel like at its sharpest, and what does it feel like on an ordinary day?</p>
+            <p>Neurology answered the first half in minutes. A stroke call folds medicine into a single window. The scan comes up, the clock is running, and every detail of the patient's story has to be weighed before you decide whether to thrombolyse. Then comes the next question: is there a large-vessel occlusion a catheter can reach and pull out? I still find it fascinating how much the field can do, and how fast.</p>
+            <div class="beat beat--min" id="beatMin">
+              <canvas class="beat__viz" id="minViz" aria-hidden="true"></canvas>
+              <div class="beat__body">
+                <p class="beat__k"><b>Minutes</b><span>The stroke call</span></p>
+                <p class="beat__clock"><b id="minClock">0 min</b><span id="minLoss">since symptom onset</span></p>
+                <div class="beat__legend" aria-hidden="true"><span class="lg-core">Infarct core</span><span class="lg-pen">Penumbra, still savable</span><span class="lg-saved">Saved</span></div>
+                <label class="beat__scrub"><span>Onset</span><input type="range" id="minScrub" min="0" max="360" step="1" value="0" aria-label="Minutes since symptom onset" aria-valuetext="0 minutes since onset"><span>6 h</span></label>
+                <button class="beat__btn" id="minBtn" type="button">Restore flow</button>
+                <p class="beat__note">A left middle cerebral artery occlusion, sped up: one second here is two minutes of stroke, or drag the slider to any point in the first six hours. An untreated large-vessel stroke loses about 1.9 million neurons a minute (Saver, <i>Stroke</i> 2006). This is a typical case; with good collateral flow, some brain can stay savable for up to 24 hours (DAWN and DEFUSE 3 trials, 2018).</p>
+              </div>
+            </div>
+            <p>It answered the second half more slowly. Neurology is also the clinic where the same faces come back year after year: people growing older with Alzheimer's disease, Parkinson's disease and other neurodegenerative conditions. The work there is slower. A few unhurried minutes, a question asked properly, a plan the family can follow, and you can see it change their life.</p>
+            <div class="beat beat--yrs" id="beatYrs">
+              <canvas class="beat__viz" id="yrsViz" aria-hidden="true"></canvas>
+              <div class="beat__body">
+                <p class="beat__k"><b>Years</b><span>The long relationship</span></p>
+                <p class="beat__stage" id="yrsText" aria-live="polite">Year 1. A tremor in his right hand. He comes alone, unsure what the word Parkinson's will mean for him.</p>
+                <div class="beat__years" id="yrsTrack" role="slider" tabindex="0" aria-label="Years in clinic" aria-valuemin="1" aria-valuemax="10" aria-valuenow="1"></div>
+                <p class="beat__note">A composite of many clinic stories, not one patient.</p>
+              </div>
+            </div>
+            <p>And the field is still being written. Some of the treatments we reach for today did not exist a few years ago, and many of the questions patients ask still have no clear answer. That leaves a great deal to work on, and it is where my research begins.</p>
+            <p class="why__close">I wanted both kinds of time in one career. That is why I chose neurology.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. Research map -->
+    <section class="sec sec--sand" id="work" data-page="work" aria-labelledby="work-h">
+      <div class="wrap map">
+        <div class="map__side">
+          <p class="eyebrow">Chapter 2 · Research areas</p>
+          <h2 id="work-h">The questions I keep asking</h2>
+          <p class="sec__lede">Most of my questions start at the bedside: which of these treatments actually works best? Network meta-analysis lets me compare them all at once. Filled dots are journal papers; rings are conference abstracts.</p>
+          <ul class="legend" id="legend"></ul>
+        </div>
+        <div class="map__stage">
+          <svg id="mapSvg" role="img" aria-label="Network map of Rishu Raj's papers and abstracts grouped by area"></svg>
+          <div class="map__tip" id="mapTip" role="status" aria-live="polite"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. Journal papers -->
+    <section class="sec" id="papers" data-page="papers" aria-labelledby="papers-h">
+      <div class="wrap">
+        <div class="sec__head">
+          <div>
+            <p class="eyebrow">Chapter 3 · The papers</p>
+            <h2 id="papers-h">Every paper, and how it happened</h2>
+          </div>
+          <div class="chips" id="paperChips" role="group" aria-label="Filter papers by area"></div>
+        </div>
+        <ol class="papers" id="paperList"></ol>
+      </div>
+    </section>
+
+    <!-- Chapter 4: meetings -->
+    <section class="sec sec--sand sec--short" id="abstracts" data-page="abstracts" aria-labelledby="abs-h">
+      <div class="wrap">
+        <div class="sec__head">
+          <div>
+            <p class="eyebrow">Chapter 4 · On the road</p>
+            <h2 id="abs-h">Abstracts and peer review</h2>
+          </div>
+          <p class="sec__lede">Abstracts at AAN, AHA, ISC, AHS, EAN and the MDS Congress, from a Friedreich ataxia network meta-analysis in 2023 to eight posters in Chicago in 2026.</p>
+        </div>
+        <div class="abs-all">
+          <h3 class="abs-all__h"><span id="nAbs"></span> conference abstracts</h3>
+          <div class="meetings" id="meetings"></div>
+        </div>
+        <div class="review">
+          <h3>Peer review</h3>
+          <p>In 2026 I moved to the other side of peer review, reading manuscripts for five journals.</p>
+          <ul class="review__list">
+            <li><a href="https://thejournalofheadacheandpain.biomedcentral.com/" target="_blank" rel="noopener">The Journal of Headache and Pain</a></li>
+            <li><a href="https://www.nature.com/srep/" target="_blank" rel="noopener">Scientific Reports</a></li>
+            <li><a href="https://bmcneurol.biomedcentral.com/" target="_blank" rel="noopener">BMC Neurology</a></li>
+            <li><a href="https://bmcpublichealth.biomedcentral.com/" target="_blank" rel="noopener">BMC Public Health</a></li>
+            <li><a href="https://bmccardiovascdisord.biomedcentral.com/" target="_blank" rel="noopener">BMC Cardiovascular Disorders</a></li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- 7. Off duty: one comic book. Page 1 inks itself as you scroll; pages 2 and 3 follow. -->
+    <section class="offbook" id="offduty" data-page="offduty" aria-labelledby="off-h">
+      <div class="wrap offbook__in">
+        <aside class="offbook__side">
+          <div class="manga__text">
+            <p class="eyebrow">Chapter 5 · Off duty</p>
+            <h2 id="off-h">Away from the ward</h2>
+            <p class="sec__lede">A short comic, read by scrolling. The first page inks itself; the rest of the book follows.</p>
+            <ol class="manga__list">
+              <li data-hobby><a href="#lens"><b>Photography</b><span>Night streets, storm clouds and neon. A few of my shots are below.</span></a></li>
+              <li data-hobby><a href="#birds"><b>Birdwatching</b><span>56 species identified across India with the Merlin app, from red-vented and red-whiskered bulbuls to the Asian koel, the grey-headed canary-flycatcher and laughingthrushes.</span></a></li>
+              <li data-hobby><b>Formula 1</b><span>A Red Bull Racing fan.</span></li>
+            </ol>
+          </div>
+        </aside>
+        <div class="book offbook__pages">
+          <div class="manga" id="mangaRun">
+            <div class="manga__stick"><div class="manga__page" id="mangaPage"></div></div>
+          </div>
+      <article class="book__page book__page--photo" id="lens" aria-label="Photography">
+        <div class="lens__head"><p class="caption-box">Photography · night streets, storm clouds and neon</p></div>
+        <div class="lens__cols" id="lensCols"></div>
+        <span class="book__folio" aria-hidden="true">2</span>
+      </article>
+
+      <article class="book__page field" id="birds">
+        <p class="caption-box">Birdwatching · field notes</p>
+        <div class="field__grid">
+          <div class="field__text">
+            <h3>56 species, identified across India with the Merlin app</h3>
+            <p>A few from the list:</p>
+            <ul class="species">
+              <li>Red-vented bulbul</li>
+              <li>Red-whiskered bulbul</li>
+              <li>Asian koel</li>
+              <li>Grey-headed canary-flycatcher</li>
+              <li>Laughingthrush</li>
+            </ul>
+          </div>
+          <figure class="field__photo"><img src="assets/photos/kite-city.jpg" alt="A bird of prey perched above city buildings, photographed by Rishu Raj" loading="lazy"></figure>
+        </div>
+        <span class="book__folio" aria-hidden="true">3</span>
+      </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- 9. Contact -->
+    <section class="sec contact" id="contact" data-page="contact" aria-labelledby="contact-h">
+      <div class="wrap contact__in">
+        <h2 id="contact-h">Contact me</h2>
+        <ul class="contact__list">
+          <li><a href="mailto:rishuraj228@gmail.com">Email</a></li>
+          <li><a href="https://www.linkedin.com/in/rishu-raj-840a8a258" rel="noopener" target="_blank">LinkedIn</a></li>
+        </ul>
+      </div>
+      <footer class="wrap foot">
+        <span>© 2026 Rishu Raj</span>
+      </footer>
+    </section>
+  </main>
+
+  <!-- Paper story sheet -->
+  <div class="sheet" id="sheet" aria-hidden="true">
+    <div class="sheet__scrim" data-close></div>
+    <article class="sheet__panel" role="dialog" aria-modal="true" aria-labelledby="sheetTitle" tabindex="-1">
+      <button class="sheet__close" data-close aria-label="Close paper">Close</button>
+      <div class="sheet__scroll" id="sheetScroll"><div id="sheetBody"></div></div>
+    </article>
+  </div>
+
+  <div class="cursor" aria-hidden="true"><div class="cursor__blob" id="blob"></div></div>
+
+  <script src="assets/data.js"></script>
+  <script src="assets/network.js"></script>
+  <script src="assets/brain.js"></script>
+  <script src="assets/obj3d.js"></script>
+  <script src="assets/main.js"></script>
+  <script src="assets/manga.js"></script>
+  <script src="assets/lens.js"></script>
+</body>
+</html>
