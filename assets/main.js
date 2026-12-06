@@ -243,6 +243,7 @@
         </div>
       </header>
       ${p.stats ? `<dl class="story__stats">${p.stats.map((s) => `<div><dt>${esc(s[1])}</dt><dd>${esc(s[0])}</dd></div>`).join("")}</dl>` : ""}
+      ${p.graphic ? `<figure class="story__graphic"><h4>Graphical abstract</h4><a href="${esc(p.graphic.src)}" target="_blank" rel="noopener"><img src="${esc(p.graphic.src)}" alt="${esc(p.graphic.alt)}" loading="lazy" decoding="async"></a></figure>` : ""}
       <div class="story__grid">
         <div class="story__main">
           <h4>The question</h4>

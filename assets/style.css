@@ -787,3 +787,10 @@ body.dragging, body.dragging * { user-select: none; -webkit-user-select: none; }
 @media (max-width: 720px) { .hl__t { -webkit-line-clamp: 2; } }
 @media (max-height: 820px) and (min-width: 721px) { .hl { margin-top: 24px; } .hero__cta { margin-top: 26px; } .hero__lede { margin-top: 18px; } }
 @media (max-width: 720px) { .hero { align-items: flex-start; } .hero__in { padding-top: max(240px, 30svh); padding-bottom: 48px; } }
+
+/* v14 graphical abstract in paper stories */
+.story__graphic { margin: 28px 0 8px; max-width: 620px; }
+.story__graphic a { display: block; border-radius: 14px; overflow: hidden; border: 1px solid rgba(233,236,232,0.12); background: #fff; transition: transform 0.2s var(--ease-out), border-color 0.2s var(--ease-out); }
+.story__graphic img { display: block; width: 100%; height: auto; }
+.story__graphic a:focus-visible { outline: 2px solid var(--tan); outline-offset: 3px; }
+@media (hover: hover) and (pointer: fine) { .story__graphic a:hover { transform: translateY(-2px); border-color: rgba(233,236,232,0.24); } }
