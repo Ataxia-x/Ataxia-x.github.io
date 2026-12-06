@@ -807,19 +807,19 @@ body.dragging, body.dragging * { user-select: none; -webkit-user-select: none; }
 .about__list span { display: block; font-size: 13px; color: var(--sand-mute); font-variant-numeric: tabular-nums; }
 .about__list b { display: block; margin-top: 4px; font-weight: 500; font-size: 16px; line-height: 1.35; color: var(--sand); }
 .about__list i { display: block; margin-top: 4px; font-style: normal; font-size: 14px; line-height: 1.45; color: var(--sand-mute); }
-.gal { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); grid-auto-rows: clamp(150px, 15vw, 220px); gap: 12px; margin-top: 72px; }
+.gal { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); grid-auto-rows: clamp(120px, 12vw, 175px); gap: 12px; margin-top: 72px;
+  grid-template-areas: "a a b b f f" "a a c c f f" "e e c c f f"; }
 .gal__item { display: block; overflow: hidden; border-radius: var(--r); border: 1px solid var(--line); background: rgba(255,255,255,0.03); }
-.gal { grid-template-areas: "a a b c" "a a e e"; }
-.gal__item:nth-child(1) { grid-area: a; } .gal__item:nth-child(2) { grid-area: b; } .gal__item:nth-child(3) { grid-area: c; }
-.gal__item:nth-child(4) { grid-area: e; }
+.gal__item:nth-child(1) { grid-area: a; } .gal__item:nth-child(2) { grid-area: c; } .gal__item:nth-child(3) { grid-area: b; }
+.gal__item:nth-child(4) { grid-area: e; } .gal__item:nth-child(5) { grid-area: f; }
 .gal__item img { width: 100%; height: 100%; object-fit: cover; display: block; transition: transform 0.5s var(--ease-out); }
+.gal__item:nth-child(5) img { object-position: center 30%; }
 @media (hover: hover) { .gal__item:hover img { transform: scale(1.03); } }
 @media (max-width: 900px) {
   .about__top { grid-template-columns: 1fr; gap: 28px; }
   .about__portrait { width: 160px; height: 160px; }
   .about__cols { grid-template-columns: 1fr; gap: 36px; margin-top: 48px; }
-  .gal { grid-template-columns: 1fr 1fr; grid-auto-rows: 34vw; margin-top: 48px; }
-  .gal { grid-template-areas: "a a" "b c" "e e"; }
+  .gal { grid-template-columns: 1fr 1fr; grid-auto-rows: 40vw; margin-top: 48px; grid-template-areas: "a a" "f c" "f b" "e e"; }
   .gal__item:nth-child(1) img { object-position: center 35%; }
 }
 .why h2 { font-size: clamp(30px, 3.2vw, 44px); margin-bottom: 28px; }
