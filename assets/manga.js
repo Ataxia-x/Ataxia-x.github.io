@@ -29,7 +29,7 @@
   const svg = `
   <svg viewBox="0 0 ${PW} ${PH}" role="img" aria-label="Manga page: off duty, photography, birdwatching and Formula 1">
     <defs>
-      <filter id="inkWobble"><feTurbulence type="fractalNoise" baseFrequency="0.035" numOctaves="2" seed="4"/><feDisplacementMap in="SourceGraphic" scale="1.6"/></filter>
+      <filter id="inkWobble"><feTurbulence type="fractalNoise" baseFrequency="0.035" numOctaves="1" seed="4"/><feDisplacementMap in="SourceGraphic" scale="1.6"/></filter>
       <filter id="mangaTone" color-interpolation-filters="sRGB">
         <feColorMatrix type="saturate" values="0"/>
         <feComponentTransfer><feFuncR type="discrete" tableValues="0.06 0.3 0.6 0.96"/><feFuncG type="discrete" tableValues="0.06 0.3 0.6 0.96"/><feFuncB type="discrete" tableValues="0.05 0.28 0.56 0.92"/></feComponentTransfer>
@@ -153,6 +153,8 @@
       return `<g class="impact" data-i="${i}" clip-path="url(#cp${i})" opacity="0" aria-hidden="true"><rect x="${b[0]}" y="${b[1]}" width="${b[2] - b[0]}" height="${b[3] - b[1]}" fill="#111"/>${radial(cx, cy, 64, R * 0.16, R, "imp", Math.round(R * 0.12))}</g>`; }).join("")}
   </svg>`;
   host.innerHTML = svg;
+  // the ink wobble filter is re-computed on every scroll frame; on phones it costs more than it shows
+  if (matchMedia("(max-width: 720px), (pointer: coarse)").matches) host.querySelectorAll('[filter="url(#inkWobble)"]').forEach((g) => g.removeAttribute("filter"));
 
   const s = host.querySelector("svg");
   const prep = (el) => { const L = (el.getTotalLength ? el.getTotalLength() : 600) + 2; el.style.strokeDasharray = L; el.style.strokeDashoffset = L; return { el, L }; };
@@ -218,14 +220,18 @@
 
   if (reduce) { render(1); section.classList.add("static"); return; }
 
-  let ticking = false;
+  let ticking = false, lastP = -1;
   function onScroll() {
     ticking = false;
+    if (!section.offsetParent) return; // off duty page not shown
     const r = section.getBoundingClientRect();
+    if (r.bottom < 0 || r.top > innerHeight) return;
     const total = r.height - innerHeight;
-    render(clamp(-r.top / (total * 0.94)));
+    const p = Math.round(clamp(-r.top / (total * 0.94)) * 2000) / 2000;
+    if (p === lastP) return; lastP = p;
+    render(p);
   }
   addEventListener("scroll", () => { if (!ticking) { ticking = true; requestAnimationFrame(onScroll); } }, { passive: true });
-  addEventListener("resize", onScroll);
+  addEventListener("resize", () => { lastP = -1; onScroll(); });
   onScroll();
 })();

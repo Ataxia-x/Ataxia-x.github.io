@@ -70,13 +70,14 @@
   /* ---------- Research map ---------- */
   const svg = $("#mapSvg"), tip = $("#mapTip"), stage = svg.parentElement;
   const NS = "http://www.w3.org/2000/svg";
-  const VW = 800, VH = 690, CX = VW / 2, CY = VH / 2;
+  const narrow = matchMedia("(max-width: 600px)").matches; // phones get a taller drawing so labels stay readable
+  const VW = narrow ? 560 : 800, VH = narrow ? 780 : 690, CX = VW / 2, CY = VH / 2;
   svg.setAttribute("viewBox", `0 0 ${VW} ${VH}`);
   let seed = 7; const rnd = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
 
   const hubs = S.themes.map((t, i) => {
     const a = -Math.PI / 2 + (i / S.themes.length) * Math.PI * 2;
-    return { t, x: CX + Math.cos(a) * 262, y: CY + Math.sin(a) * 248, a };
+    return { t, x: CX + Math.cos(a) * (narrow ? 150 : 262), y: CY + Math.sin(a) * (narrow ? 250 : 248), a };
   });
   const hubOf = (id) => hubs.find((h) => h.t.id === id);
   const items = S.papers.map((p) => ({ kind: "paper", p, theme: p.theme }))
@@ -161,8 +162,9 @@
     const g = document.createElementNS(NS, "g"); g.setAttribute("class", "m-hub"); g.setAttribute("data-theme", h.t.id);
     const d = document.createElementNS(NS, "circle"); d.setAttribute("class", "hub-dot"); d.setAttribute("cx", h.x); d.setAttribute("cy", h.y); d.setAttribute("r", 4);
     const t = document.createElementNS(NS, "text");
-    const right = Math.cos(h.a) > 0.2, left = Math.cos(h.a) < -0.2;
-    t.setAttribute("x", h.x + (right ? 12 : left ? -12 : 0)); t.setAttribute("y", h.y + (Math.sin(h.a) < -0.5 ? -14 : Math.sin(h.a) > 0.5 ? 28 : 6));
+    const right = !narrow && Math.cos(h.a) > 0.2, left = !narrow && Math.cos(h.a) < -0.2;
+    if (narrow) { t.setAttribute("x", h.x + Math.cos(h.a) * 82); t.setAttribute("y", h.y + Math.sin(h.a) * 82 + 8); } // label sits outside its cluster
+    else { t.setAttribute("x", h.x + (right ? 12 : left ? -12 : 0)); t.setAttribute("y", h.y + (Math.sin(h.a) < -0.5 ? -14 : Math.sin(h.a) > 0.5 ? 28 : 6)); }
     t.setAttribute("text-anchor", right ? "start" : left ? "end" : "middle");
     t.textContent = h.t.short;
     g.append(d, t); gHubs.append(g);
@@ -458,7 +460,7 @@
   /* ---------- Pages: one section at a time, chosen from the top bar ---------- */
   const pageEls = [...document.querySelectorAll("[data-page]")];
   const pageIds = [...new Set(pageEls.map((el) => el.dataset.page))];
-  const links = [...document.querySelectorAll(".nav__links a")];
+  const links = [...document.querySelectorAll(".nav__links li:not(.nav__extra) a, .tabbar a")];
   const thumb = $("#segThumb");
   const label = { home: "Home", why: "Why neurology", work: "Research areas", papers: "Papers", abstracts: "Abstracts and peer review", offduty: "Off duty", contact: "Contact" };
   // a quiet "next" link closes every page, so the story still reads in order
@@ -470,7 +472,21 @@
     const w = document.createElement("div"); w.className = "wrap next-page__wrap"; w.append(a);
     const foot = last.querySelector(".foot"); foot ? last.insertBefore(w, foot) : last.append(w);
   });
+  const tabbar = $(".tabbar"), tabThumb = tabbar && tabbar.querySelector(".tabbar__thumb");
+  function moveTab(instant) {
+    if (!tabbar || !tabbar.offsetWidth) return;
+    const a = tabbar.querySelector('a[aria-current="page"]');
+    if (!a) { tabThumb.style.opacity = 0; return; }
+    if (instant) tabThumb.style.transition = "none";
+    tabThumb.style.opacity = 1;
+    tabThumb.style.width = a.offsetWidth + "px";
+    tabThumb.style.transform = `translateX(${a.offsetLeft}px)`;
+    if (instant) { void tabThumb.offsetWidth; tabThumb.style.transition = ""; }
+    if (tabbar.scrollWidth > tabbar.clientWidth) tabbar.scrollTo({ left: a.offsetLeft - (tabbar.clientWidth - a.offsetWidth) / 2, behavior: instant || reduce ? "auto" : "smooth" });
+  }
+  addEventListener("resize", () => moveTab(true));
   function moveThumb(instant) {
+    moveTab(instant);
     if (!thumb) return;
     const a = links.find((l) => l.getAttribute("aria-current") === "page");
     if (!a || !a.offsetWidth) { thumb.style.opacity = 0; return; }
@@ -519,7 +535,8 @@
   menuBtn.addEventListener("click", () => {
     const open = menuBtn.getAttribute("aria-expanded") !== "true";
     menuBtn.setAttribute("aria-expanded", open); navLinks.classList.toggle("open", open);
-    menuBtn.textContent = open ? "Close" : "Menu";
+    menuBtn.setAttribute("aria-label", open ? "Close menu" : "Open menu");
+    document.body.classList.toggle("menu-open", open);
   });
   navLinks.addEventListener("click", (e) => { if (e.target.closest("a") && menuBtn.getAttribute("aria-expanded") === "true") menuBtn.click(); });
 
