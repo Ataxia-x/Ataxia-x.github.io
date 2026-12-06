@@ -772,3 +772,18 @@ body.dragging, body.dragging * { user-select: none; -webkit-user-select: none; }
 .beat__scrub input::-moz-range-thumb { width: 18px; height: 18px; border-radius: 50%; background: var(--sand); border: 0; box-shadow: 0 0 0 4px rgba(214,40,74,0.25); }
 .beat__scrub input:active::-webkit-slider-thumb { transform: scale(1.12); }
 .beat__scrub input:focus-visible { outline: 2px solid var(--tan); outline-offset: 4px; border-radius: 999px; }
+
+/* v13 home highlights: a compact list of recent papers under the hero buttons */
+.hl { margin-top: 40px; max-width: 560px; }
+.hl__h { font: 500 11px/1 "Geist Mono", monospace; letter-spacing: 0.08em; text-transform: uppercase; color: var(--sand-mute); margin: 0 0 10px; }
+.hl__list { display: grid; gap: 8px; }
+.hl__card { display: grid; grid-template-columns: 1fr auto; grid-template-areas: "k go" "t go"; column-gap: 14px; row-gap: 3px; align-items: center; padding: 11px 14px 11px 16px; border-radius: 12px; border: 1px solid rgba(233,236,232,0.12); border-left: 2px solid var(--tan); background: rgba(9,20,23,0.55); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); color: var(--sand); text-decoration: none; transition: transform 0.2s var(--ease-out), border-color 0.2s var(--ease-out), background-color 0.2s var(--ease-out); }
+.hl__k { grid-area: k; font: 500 12px/1.3 var(--sans); color: var(--sand-mute); }
+.hl__t { grid-area: t; font: 500 14px/1.35 var(--sans); letter-spacing: -0.01em; display: -webkit-box; -webkit-line-clamp: 1; -webkit-box-orient: vertical; overflow: hidden; }
+.hl__go { grid-area: go; font: 500 16px/1 var(--sans); color: var(--tan); transition: transform 0.2s var(--ease-out); }
+.hl__card:active { transform: scale(0.99); }
+.hl__card:focus-visible { outline: 2px solid var(--tan); outline-offset: 3px; }
+@media (hover: hover) and (pointer: fine) { .hl__card:hover { transform: translateY(-2px); border-color: rgba(233,236,232,0.22); background: rgba(9,20,23,0.72); } .hl__card:hover .hl__go { transform: translateX(3px); } }
+@media (max-width: 720px) { .hl__t { -webkit-line-clamp: 2; } }
+@media (max-height: 820px) and (min-width: 721px) { .hl { margin-top: 24px; } .hero__cta { margin-top: 26px; } .hero__lede { margin-top: 18px; } }
+@media (max-width: 720px) { .hero { align-items: flex-start; } .hero__in { padding-top: max(240px, 30svh); padding-bottom: 48px; } }

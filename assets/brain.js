@@ -166,8 +166,9 @@
     canvas.width = Math.round(W * DPR); canvas.height = Math.round(H * DPR);
     ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
     wide = W > 860;
-    S = wide ? Math.min(W * 0.25, H * 0.46) : Math.min(W * 0.42, H * 0.24);
-    CX = wide ? W * 0.69 : W * 0.5; CY = wide ? H * 0.5 : H * 0.28;
+    const Hv = wide ? H : Math.min(H, innerHeight); // on phones the hero can be taller than the screen; keep the brain in the first screen
+    S = wide ? Math.min(W * 0.25, H * 0.46) : Math.min(W * 0.42, Hv * 0.24);
+    CX = wide ? W * 0.69 : W * 0.5; CY = wide ? H * 0.5 : Hv * 0.28;
   }
   let yaw = 0.9, pitch = -0.16, cyw = 1, syw = 0, cp = 1, sp = 0;
   const ptr = { x: -1e4, y: -1e4, on: false, sx: 0, sy: 0 };

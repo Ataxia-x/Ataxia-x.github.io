@@ -13,6 +13,17 @@
   S.meetings.forEach((m) => m.items.forEach((it) => abstracts.push(Object.assign({ meeting: m }, it))));
   if ($("#nAbs")) $("#nAbs").textContent = abstracts.length;
   
+  /* ---------- Home highlights: papers with a `highlight` number, in that order ---------- */
+  const hl = $("#hlList");
+  if (hl) {
+    const picks = S.papers.filter((p) => p.highlight).sort((a, b) => a.highlight - b.highlight).slice(0, 3);
+    if (!picks.length) hl.closest(".hl").remove();
+    else hl.innerHTML = picks.map((p) => `<a class="hl__card" href="#paper-${esc(p.slug)}">
+        <span class="hl__k">${esc(p.journal)} · ${esc(p.year)}</span>
+        <span class="hl__t">${esc(p.title)}</span>
+        <span class="hl__go" aria-hidden="true">→</span></a>`).join("");
+  }
+
   /* ---------- Papers list ---------- */
   const list = $("#paperList");
   list.innerHTML = S.papers.map((p, i) => `

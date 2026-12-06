@@ -16,6 +16,7 @@ window.SITE = {
   papers: [
     {
       slug: "glymphatic-epilepsy",
+      highlight: 3,
       obj: "glymphatic",
       doi: "10.1016/j.yebeh.2026.111141",
       stats: [["15", "imaging studies pooled"], ["1,255", "participants"], ["−0.157", "mean drop in the DTI-ALPS index"]],
@@ -40,6 +41,7 @@ window.SITE = {
     },
     {
       slug: "aria-anti-amyloid",
+      highlight: 2,
       obj: "aria",
       doi: "10.1177/13872877261466097",
       stats: [["22", "randomised trials"], ["23,120", "participants"], ["7.9×", "odds of ARIA-E versus placebo"]],
@@ -63,6 +65,7 @@ window.SITE = {
     },
     {
       slug: "sleep-alzheimers",
+      highlight: 1, // home page "Highlights": 1 shows first; mark new papers the same way
       obj: "sleep",
       doi: "10.1177/13872877261504983",
       stats: [["12", "randomised trials"], ["936", "participants"], ["6", "sleep outcomes compared"]],
