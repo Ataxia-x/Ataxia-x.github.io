@@ -108,6 +108,36 @@
       return o;
     },
 
+    /* Sleep in multiple sclerosis: below, a myelinated axon with one demyelinated (dim) segment;
+       above, a dotted crescent moon with stars and drifting z's. */
+    msSleep() {
+      const o = Obj(), y0 = -0.62, start = o.pts.length;
+      o.tube(-1.2, 1.2, 0.07, 10, 6, C.sand, 0.3);
+      [-0.87, -0.29, 0.29, 0.87].forEach((c, i) => o.tube(c - 0.23, c + 0.23, 0.24, 5, 12, i === 1 ? C.dim : C.sand, i === 1 ? 0.1 : 0.4));
+      for (let i = start; i < o.pts.length; i++) o.pts[i].p[1] += y0;
+      // night above the axon: a dotted crescent moon, a few twinkling stars and drifting z's
+      const mc = [-0.2, 0.42, 0], MR = 0.36, ic = [mc[0] + 0.17, mc[1] + 0.1], IR = 0.31;
+      const inside = (x, y, cx, cy, r) => (x - cx) ** 2 + (y - cy) ** 2 < r * r;
+      const rim = [];
+      for (let i = 0; i < 64; i++) { const th = (i / 64) * TAU, x = mc[0] + Math.cos(th) * MR, y = mc[1] + Math.sin(th) * MR; if (!inside(x, y, ic[0], ic[1], IR)) rim.push(o.pt([x, y, 0], C.csf, 1.4, 0.95)); }
+      for (let i = 0; i < 64; i++) { const th = (i / 64) * TAU, x = ic[0] + Math.cos(th) * IR, y = ic[1] + Math.sin(th) * IR; if (inside(x, y, mc[0], mc[1], MR)) rim.push(o.pt([x, y, 0], C.csf, 1.2, 0.8)); }
+      for (let i = 0; i < 90; i++) { const x = mc[0] + (R() - 0.5) * 2 * MR, y = mc[1] + (R() - 0.5) * 2 * MR; if (inside(x, y, mc[0], mc[1], MR) && !inside(x, y, ic[0], ic[1], IR + 0.02)) o.pt([x, y, (R() - 0.5) * 0.06], C.csf, 0.9, 0.5); }
+      const stars = [[0.55, 0.85], [0.95, 0.5], [-0.85, 0.7], [0.3, 0.15], [-1.0, 0.25], [0.75, 0.95]].map(([x, y]) => o.pt([x, y, -0.1], C.sand, 1.4, 0.6));
+      const zs = [0, 1, 2].map((i) => o.text([0, 0, 0], "z", C.sand, 0, 13 + i * 4));
+      // the impulse: jumps node to node, slows through the demyelinated segment
+      const nodes = [-1.2, -0.58, 0, 0.58, 1.2];
+      const spark = o.pt([0, y0, 0], C.tan, 5, 1), halo = o.pt([0, y0, 0], C.tan, 11, 0.25);
+      o.update = (t) => {
+        const q = (t * 0.45) % 1, sg = Math.floor(q * 4), sf = (q * 4) % 1;
+        const prog = sg === 1 ? sf : ease(sf * 2.2), sx = nodes[sg] + (nodes[sg + 1] - nodes[sg]) * prog;
+        o.pts[spark].p = [sx, y0, 0]; o.pts[halo].p = [sx, y0, 0]; o.pts[spark].r = sg === 1 ? 3 : 5;
+        stars.forEach((id, i) => { o.pts[id].a = 0.25 + 0.55 * (0.5 + 0.5 * Math.sin(t * 1.3 + i * 2.1)); });
+        zs.forEach((z, i) => { const k = (t * 0.2 + i / 3) % 1; z.p = [0.25 + k * 0.6, 0.45 + k * 0.6, 0.1]; z.a = Math.sin(k * Math.PI) * 0.9; });
+      };
+      o.still = true;
+      return o;
+    },
+
     /* Aneurysmal SAH and tranexamic acid: blood leaks from a ruptured sac; TXA stabilises the
        fibrin mesh over the rupture and the leak stops. */
     aneurysm() {
@@ -148,6 +178,8 @@
       centres.forEach((c, i) => o.tube(c - 0.33, c + 0.33, 0.32, 5, 14, i === 2 ? C.dim : C.sand, i === 2 ? 0.12 : 0.45));
       const nodes = [-1.6, -0.8, 0, 0.8, 1.6];
       const spark = o.pt([0, 0, 0], C.tan, 5, 1), halo = o.pt([0, 0, 0], C.tan, 11, 0.25);
+      // a small sun above: vitamin D. A soft glowing disc with short, separate rays (drawn in render).
+      o.sun = { p: [0, 0.92, 0], r: 0.13 };
       o.update = (t) => {
         const k = (t * 0.45) % 1, seg = Math.floor(k * 4), f = (k * 4) % 1;
         // fast jump between nodes, slow crawl through the damaged (dim) segment 2
@@ -291,6 +323,22 @@
         ctx.fillStyle = g;
       } else ctx.fillStyle = `rgba(${P.c.join(",")},${al.toFixed(3)})`;
       ctx.beginPath(); ctx.arc(q[0], q[1], rad, 0, TAU); ctx.fill();
+    }
+    if (o.sun) { // vitamin D sun: warm glow, solid disc, short rays with a gap, turning slowly
+      const q = proj(o.sun.p), rad = o.sun.r * S * q[3];
+      const halo = ctx.createRadialGradient(q[0], q[1], rad * 0.6, q[0], q[1], rad * 2.6);
+      halo.addColorStop(0, "rgba(255,196,110,0.28)"); halo.addColorStop(1, "rgba(255,196,110,0)");
+      ctx.fillStyle = halo; ctx.beginPath(); ctx.arc(q[0], q[1], rad * 2.6, 0, TAU); ctx.fill();
+      const g = ctx.createRadialGradient(q[0] - rad * 0.3, q[1] - rad * 0.3, rad * 0.1, q[0], q[1], rad);
+      g.addColorStop(0, "rgba(255,240,205,0.98)"); g.addColorStop(1, "rgba(255,180,90,0.95)");
+      ctx.fillStyle = g; ctx.beginPath(); ctx.arc(q[0], q[1], rad, 0, TAU); ctx.fill();
+      ctx.strokeStyle = "rgba(255,196,110,0.75)"; ctx.lineWidth = Math.max(1, rad * 0.16); ctx.lineCap = "round";
+      const rot = o.t * 0.15;
+      for (let i = 0; i < 12; i++) {
+        const th = rot + (i / 12) * TAU, r0 = rad * 1.45, r1 = rad * (i % 2 ? 1.8 : 2.05);
+        ctx.beginPath(); ctx.moveTo(q[0] + Math.cos(th) * r0, q[1] + Math.sin(th) * r0); ctx.lineTo(q[0] + Math.cos(th) * r1, q[1] + Math.sin(th) * r1); ctx.stroke();
+      }
+      ctx.lineCap = "butt";
     }
     if (o.moon) { // crescent: a lit disc with a navy disc cut out of it
       const q = proj(o.moon.p), rad = o.moon.r * S * q[3];

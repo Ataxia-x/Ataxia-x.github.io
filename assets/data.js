@@ -15,6 +15,29 @@ window.SITE = {
 
   papers: [
     {
+      slug: "sleep-ms",
+      highlight: 1,
+      obj: "msSleep",
+      doi: "10.1007/s10072-026-09567-3",
+      stats: [["27", "randomised trials"], ["1,264", "participants in the meta-analysis"], ["−2.46", "points on the PSQI vs controls"]],
+      theme: "immuno",
+      year: 2026,
+      type: "Systematic review & meta-analysis",
+      title: "Sleep disturbances in multiple sclerosis: a systematic review and meta-analysis of pharmacological and non-pharmacological interventions",
+      journal: "Neurological Sciences",
+      cite: "2027; 48: 8",
+      authors: "Sharma A, Raj R, Azmi MO, Agarwal H, et al.",
+      url: "https://doi.org/10.1007/s10072-026-09567-3",
+      question: "About 60% of people with multiple sclerosis sleep badly. Which drug and non-drug treatments actually improve it?",
+      found: [
+        "27 randomised trials; 19 of them (1,264 participants) pooled in the meta-analysis.",
+        "Treatments lowered Pittsburgh Sleep Quality Index scores by 2.46 points on average versus controls, but with high heterogeneity and very low certainty.",
+        "No treatment class was clearly better. CBT-I looked promising in one pilot trial; exercise and complementary therapies helped inconsistently; drugs showed limited effects."
+      ],
+      story: "This paper is part of a larger sleep series, in which I looked at how well treatments for sleep problems work across Alzheimer's disease, Parkinson's disease, epilepsy and multiple sclerosis.\n\nMultiple sclerosis turned out to need its own, broader review. Sleep problems in MS rarely travel alone: pain, spasticity, low mood and fatigue all feed into them. One part of this work, comparing the drugs used for fatigue in MS, has already been published on its own.",
+      why: "CBT-I, the first-line treatment for chronic insomnia, still needs proper testing in MS. Exercise and education can sit alongside it, with drugs kept for specific indications."
+    },
+    {
       slug: "glymphatic-epilepsy",
       highlight: 3,
       obj: "glymphatic",
@@ -42,7 +65,6 @@ window.SITE = {
     },
     {
       slug: "aria-anti-amyloid",
-      highlight: 2,
       obj: "aria",
       doi: "10.1177/13872877261466097",
       stats: [["22", "randomised trials"], ["23,120", "participants"], ["7.9×", "odds of ARIA-E versus placebo"]],
@@ -67,7 +89,7 @@ window.SITE = {
     },
     {
       slug: "sleep-alzheimers",
-      highlight: 1, // home page "Highlights": 1 shows first; mark new papers the same way
+      highlight: 2, // home page "Highlights": 1 shows first; mark new papers the same way
       obj: "sleep",
       doi: "10.1177/13872877261504983",
       stats: [["12", "randomised trials"], ["936", "participants"], ["6", "sleep outcomes compared"]],
