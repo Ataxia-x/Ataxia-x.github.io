@@ -71,7 +71,7 @@
   const svg = $("#mapSvg"), tip = $("#mapTip"), stage = svg.parentElement;
   const NS = "http://www.w3.org/2000/svg";
   const narrow = matchMedia("(max-width: 600px)").matches; // phones get a taller drawing so labels stay readable
-  const VW = narrow ? 560 : 800, VH = narrow ? 780 : 690, CX = VW / 2, CY = VH / 2;
+  const VW = narrow ? 560 : 800, VH = narrow ? 980 : 690, CX = VW / 2, CY = VH / 2;
   svg.setAttribute("viewBox", `0 0 ${VW} ${VH}`);
   let seed = 7; const rnd = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
 
@@ -83,7 +83,7 @@
   const ring = ORDER.map((id) => prim.find((t) => t.id === id)).filter(Boolean).concat(prim.filter((t) => !ORDER.includes(t.id)));
   const hubs = ring.map((t, i) => {
     const a = -Math.PI / 2 + (i / ring.length) * Math.PI * 2;
-    return { t, x: CX + Math.cos(a) * (narrow ? 150 : 262), y: CY + Math.sin(a) * (narrow ? 250 : 248), a };
+    return { t, x: CX + Math.cos(a) * (narrow ? 165 : 262), y: CY + Math.sin(a) * (narrow ? 340 : 248), a };
   });
   const hubOf = (id) => hubs.find((h) => h.t.id === id);
   const items = S.papers.map((p) => ({ kind: "paper", p, theme: p.theme, also: p.also }))
@@ -93,14 +93,14 @@
     items.forEach((it) => { const other = it.also === t.id ? it.theme : it.theme === t.id ? it.also : null; const h = other && hubOf(other); if (h) { sx += Math.cos(h.a); sy += Math.sin(h.a); } });
     if (!sx && !sy) return; // nothing links to it yet
     const a = Math.atan2(sy, sx), k = narrow ? 0.74 : 0.56;
-    hubs.push({ t, sec: true, a, x: CX + Math.cos(a) * (narrow ? 150 : 262) * k, y: CY + Math.sin(a) * (narrow ? 250 : 248) * k });
+    hubs.push({ t, sec: true, a, x: CX + Math.cos(a) * (narrow ? 165 : 262) * k, y: CY + Math.sin(a) * (narrow ? 340 : 248) * k });
   });
   items.forEach((it) => {
     const h = hubOf(it.theme);
     if (it.also) { const h2 = hubOf(it.also), mx = (h.x + h2.x) / 2, my = (h.y + h2.y) / 2, d = Math.hypot(mx - CX, my - CY) || 1, out = narrow ? 1.08 : 1.1; it.tx = CX + (mx - CX) / d * d * out; it.ty = CY + (my - CY) / d * d * out; }
     else { it.tx = h.x; it.ty = h.y; }
   });
-  items.forEach((it) => { const h = { x: it.tx, y: it.ty }; it.x = h.x + (rnd() - 0.5) * 60; it.y = h.y + (rnd() - 0.5) * 60; it.r = it.kind === "paper" ? 15 : 9; });
+  items.forEach((it) => { const h = { x: it.tx, y: it.ty }; const J = narrow ? 90 : 60; it.x = h.x + (rnd() - 0.5) * J; it.y = h.y + (rnd() - 0.5) * J; it.r = it.kind === "paper" ? 15 : 9; });
 
   // Small force layout, run once
   for (let k = 0; k < 320; k++) {
@@ -114,13 +114,13 @@
       for (let j = i + 1; j < items.length; j++) {
         const a = items[i], b = items[j];
         let dx = b.x - a.x, dy = b.y - a.y, d = Math.hypot(dx, dy) || 0.01;
-        const min = a.r + b.r + 10;
+        const min = a.r + b.r + (narrow ? 18 : 10);
         if (d < min) { const f = (min - d) / d / 2; a.x -= dx * f; a.y -= dy * f; b.x += dx * f; b.y += dy * f; }
       }
       // keep off the hub label
       const a = items[i], h = hubOf(a.theme);
       let dx = a.x - h.x, dy = a.y - h.y, d = Math.hypot(dx, dy) || 0.01;
-      if (d < 40) { a.x = h.x + (dx / d) * 40; a.y = h.y + (dy / d) * 40; }
+      const hk = narrow ? 50 : 40; if (d < hk) { a.x = h.x + (dx / d) * hk; a.y = h.y + (dy / d) * hk; }
       if (narrow) hubs.filter((hb) => !hb.sec).forEach((hb) => { // phones: keep nodes off the hub labels, which sit outside the clusters
         const lx = hb.x + Math.cos(hb.a) * 82, ly = hb.y + Math.sin(hb.a) * 82, ex = a.x - lx, ey = a.y - ly, ed = Math.hypot(ex / 2.8, ey) || 0.01;
         if (ed < 44) { a.x = lx + (ex / ed) * 46; a.y = ly + (ey / ed) * 46; }
