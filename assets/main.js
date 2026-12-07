@@ -6,7 +6,7 @@
   const esc = (t) => String(t).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 
   // Colours per area, chosen to sit on sand and keep 3:1 against it
-  const COL = { epilepsy: "#C4621A", immuno: "#2F6F73", dementia: "#3F5C8C", stroke: "#9C3B2E", headache: "#8A6A1F", movement: "#5E6A2E", other: "#5B6472" };
+  const COL = { epilepsy: "#C4621A", sleep: "#4E8FB3", immuno: "#2F6F73", dementia: "#3F5C8C", stroke: "#9C3B2E", headache: "#8A6A1F", movement: "#5E6A2E", other: "#5B6472" };
   const theme = (id) => S.themes.find((t) => t.id === id);
 
   const abstracts = [];
@@ -27,7 +27,7 @@
   /* ---------- Papers list ---------- */
   const list = $("#paperList");
   list.innerHTML = S.papers.map((p, i) => `
-    <li class="paper" data-theme="${p.theme}">
+    <li class="paper" data-theme="${p.theme}" data-also="${p.also || ""}">
       <button class="paper__btn" data-slug="${p.slug}" aria-haspopup="dialog">
         <span class="paper__yr">${p.year}</span>
         <canvas class="obj3d" data-obj="${p.obj}" aria-hidden="true"></canvas>
@@ -42,14 +42,14 @@
   window.mountObjects && window.mountObjects(list);
   list.addEventListener("click", (e) => { const b = e.target.closest("[data-slug]"); if (b) openPaper(b.dataset.slug, b); });
 
-  const used = S.themes.filter((t) => S.papers.some((p) => p.theme === t.id));
+  const used = S.themes.filter((t) => S.papers.some((p) => p.theme === t.id || p.also === t.id));
   const chips = $("#paperChips");
   chips.innerHTML = `<button class="chip" aria-pressed="true" data-f="all">All</button>` +
     used.map((t) => `<button class="chip" aria-pressed="false" data-f="${t.id}">${t.short}</button>`).join("");
   chips.addEventListener("click", (e) => {
     const c = e.target.closest(".chip"); if (!c) return;
     chips.querySelectorAll(".chip").forEach((x) => x.setAttribute("aria-pressed", x === c));
-    list.querySelectorAll(".paper").forEach((li) => { li.hidden = !(c.dataset.f === "all" || li.dataset.theme === c.dataset.f); });
+    list.querySelectorAll(".paper").forEach((li) => { li.hidden = !(c.dataset.f === "all" || li.dataset.theme === c.dataset.f || li.dataset.also === c.dataset.f); });
   });
 
   /* ---------- Meetings ---------- */
@@ -75,20 +75,38 @@
   svg.setAttribute("viewBox", `0 0 ${VW} ${VH}`);
   let seed = 7; const rnd = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
 
-  const hubs = S.themes.map((t, i) => {
-    const a = -Math.PI / 2 + (i / S.themes.length) * Math.PI * 2;
+  // map-only order: areas that share studies sit next to each other on the ring
+  // Disease areas sit on the ring. Secondary categories (themes with `secondary: true`, e.g. Sleep) cut across
+  // diseases: they get no spoke and sit inside the ring, near the areas whose studies they share.
+  const ORDER = ["epilepsy", "immuno", "dementia", "movement", "headache", "stroke", "other"];
+  const prim = S.themes.filter((t) => !t.secondary);
+  const ring = ORDER.map((id) => prim.find((t) => t.id === id)).filter(Boolean).concat(prim.filter((t) => !ORDER.includes(t.id)));
+  const hubs = ring.map((t, i) => {
+    const a = -Math.PI / 2 + (i / ring.length) * Math.PI * 2;
     return { t, x: CX + Math.cos(a) * (narrow ? 150 : 262), y: CY + Math.sin(a) * (narrow ? 250 : 248), a };
   });
   const hubOf = (id) => hubs.find((h) => h.t.id === id);
-  const items = S.papers.map((p) => ({ kind: "paper", p, theme: p.theme }))
-    .concat(abstracts.map((a) => ({ kind: "abs", p: a, theme: a.theme })));
-  items.forEach((it) => { const h = hubOf(it.theme); it.x = h.x + (rnd() - 0.5) * 60; it.y = h.y + (rnd() - 0.5) * 60; it.r = it.kind === "paper" ? 15 : 9; });
+  const items = S.papers.map((p) => ({ kind: "paper", p, theme: p.theme, also: p.also }))
+    .concat(abstracts.map((a) => ({ kind: "abs", p: a, theme: a.theme, also: a.also })));
+  S.themes.filter((t) => t.secondary).forEach((t) => {
+    let sx = 0, sy = 0;
+    items.forEach((it) => { const other = it.also === t.id ? it.theme : it.theme === t.id ? it.also : null; const h = other && hubOf(other); if (h) { sx += Math.cos(h.a); sy += Math.sin(h.a); } });
+    if (!sx && !sy) return; // nothing links to it yet
+    const a = Math.atan2(sy, sx), k = narrow ? 0.74 : 0.56;
+    hubs.push({ t, sec: true, a, x: CX + Math.cos(a) * (narrow ? 150 : 262) * k, y: CY + Math.sin(a) * (narrow ? 250 : 248) * k });
+  });
+  items.forEach((it) => {
+    const h = hubOf(it.theme);
+    if (it.also) { const h2 = hubOf(it.also), mx = (h.x + h2.x) / 2, my = (h.y + h2.y) / 2, d = Math.hypot(mx - CX, my - CY) || 1, out = narrow ? 1.08 : 1.1; it.tx = CX + (mx - CX) / d * d * out; it.ty = CY + (my - CY) / d * d * out; }
+    else { it.tx = h.x; it.ty = h.y; }
+  });
+  items.forEach((it) => { const h = { x: it.tx, y: it.ty }; it.x = h.x + (rnd() - 0.5) * 60; it.y = h.y + (rnd() - 0.5) * 60; it.r = it.kind === "paper" ? 15 : 9; });
 
   // Small force layout, run once
   for (let k = 0; k < 320; k++) {
     items.forEach((a) => {
       const h = hubOf(a.theme);
-      a.x += (h.x - a.x) * 0.02; a.y += (h.y - a.y) * 0.02;
+      a.x += (a.tx - a.x) * 0.02; a.y += (a.ty - a.y) * 0.02;
       // push slightly toward the centre so clusters face each other
       a.x += (CX - a.x) * 0.002; a.y += (CY - a.y) * 0.002;
     });
@@ -103,33 +121,53 @@
       const a = items[i], h = hubOf(a.theme);
       let dx = a.x - h.x, dy = a.y - h.y, d = Math.hypot(dx, dy) || 0.01;
       if (d < 40) { a.x = h.x + (dx / d) * 40; a.y = h.y + (dy / d) * 40; }
+      if (narrow) hubs.filter((hb) => !hb.sec).forEach((hb) => { // phones: keep nodes off the hub labels, which sit outside the clusters
+        const lx = hb.x + Math.cos(hb.a) * 82, ly = hb.y + Math.sin(hb.a) * 82, ex = a.x - lx, ey = a.y - ly, ed = Math.hypot(ex / 2.8, ey) || 0.01;
+        if (ed < 44) { a.x = lx + (ex / ed) * 46; a.y = ly + (ey / ed) * 46; }
+      });
     }
   }
   items.forEach((a) => { a.x = Math.max(20, Math.min(VW - 20, a.x)); a.y = Math.max(20, Math.min(VH - 20, a.y)); });
 
   const gLinks = document.createElementNS(NS, "g"), gHubs = document.createElementNS(NS, "g"), gNodes = document.createElementNS(NS, "g"), gPulse = document.createElementNS(NS, "g");
-  svg.append(gLinks, gPulse, gHubs, gNodes);
+  const defs = document.createElementNS(NS, "defs");
+  svg.append(defs, gLinks, gPulse, gHubs, gNodes);
 
   // hub-to-hub spine (faint), suggests a single method shared across areas
   // Spokes from a central core: one method (evidence synthesis) feeding every area
-  hubs.forEach((h) => { const l = document.createElementNS(NS, "line"); Object.entries({ x1: CX, y1: CY, x2: h.x, y2: h.y, class: "m-spoke", "stroke-dasharray": "2 5" }).forEach(([k, v]) => l.setAttribute(k, v)); gLinks.append(l); });
+  hubs.filter((h) => !h.sec).forEach((h, i) => {
+    const l = document.createElementNS(NS, "line"); Object.entries({ x1: CX, y1: CY, x2: h.x, y2: h.y, class: "m-spoke" }).forEach(([k, v]) => l.setAttribute(k, v)); l.style.stroke = COL[h.t.id]; gLinks.append(l);
+    const f = document.createElementNS(NS, "line"); Object.entries({ x1: CX, y1: CY, x2: h.x, y2: h.y, class: "m-flow", "stroke-dasharray": "2 14" }).forEach(([k, v]) => f.setAttribute(k, v)); f.style.stroke = COL[h.t.id]; f.style.animationDelay = (-i * 0.37) + "s"; gLinks.append(f);
+  });
   const core = document.createElementNS(NS, "g"); core.setAttribute("class", "m-core");
   core.innerHTML = `<circle cx="${CX}" cy="${CY}" r="62"/><text x="${CX}" y="${CY - 4}" text-anchor="middle">Network</text><text x="${CX}" y="${CY + 12}" text-anchor="middle">meta-analysis</text>`;
 
   items.forEach((it, i) => {
     const h = hubOf(it.theme);
     const l = document.createElementNS(NS, "line");
-    Object.entries({ x1: h.x, y1: h.y, x2: it.x, y2: it.y, class: "m-link", "data-theme": it.theme }).forEach(([k, v]) => l.setAttribute(k, v));
+    Object.entries({ x1: h.x, y1: h.y, x2: it.x, y2: it.y, class: "m-link", "data-theme": it.theme }).forEach(([k, v]) => l.setAttribute(k, v)); l.style.stroke = COL[it.theme];
     gLinks.append(l); it.link = l;
+    if (it.also) { // bridge study: a second straight link to the other area it belongs to
+      const h2 = hubOf(it.also), l2 = document.createElementNS(NS, "line");
+      Object.entries({ x1: h2.x, y1: h2.y, x2: it.x, y2: it.y, class: "m-link", "data-theme": it.also }).forEach(([k, v]) => l2.setAttribute(k, v));
+      l2.style.stroke = COL[it.also]; gLinks.append(l2); it.link2 = l2;
+    }
 
     const g = document.createElementNS(NS, "g");
-    g.setAttribute("class", "m-node"); g.setAttribute("data-theme", it.theme); g.setAttribute("tabindex", "0");
+    g.setAttribute("class", "m-node"); g.setAttribute("data-theme", it.theme); if (it.also) g.setAttribute("data-also", it.also); g.setAttribute("tabindex", "0");
     g.setAttribute("role", it.kind === "paper" ? "button" : "link");
     g.setAttribute("aria-label", (it.kind === "paper" ? "Journal paper: " : "Abstract: ") + it.p.title);
     const c = document.createElementNS(NS, "circle");
     c.setAttribute("cx", it.x); c.setAttribute("cy", it.y); c.setAttribute("r", it.r);
-    if (it.kind === "paper") { c.setAttribute("fill", COL[it.theme]); }
-    else { c.setAttribute("fill", "#E9ECE8"); c.setAttribute("stroke", COL[it.theme]); c.setAttribute("stroke-width", "2"); }
+    let paint = COL[it.theme];
+    if (it.also) { // half in each area's colour, split along the line between the two hubs
+      const h1 = hubOf(it.theme), h2 = hubOf(it.also), gid = "mg" + i, lg = document.createElementNS(NS, "linearGradient");
+      Object.entries({ id: gid, gradientUnits: "userSpaceOnUse", x1: it.x + (h1.x - it.x) * 0.02, y1: it.y + (h1.y - it.y) * 0.02, x2: it.x + (h2.x - it.x) * 0.02, y2: it.y + (h2.y - it.y) * 0.02 }).forEach(([k, v]) => lg.setAttribute(k, v));
+      lg.innerHTML = `<stop offset="0.5" stop-color="${COL[it.theme]}"/><stop offset="0.5" stop-color="${COL[it.also]}"/>`;
+      defs.append(lg); paint = `url(#${gid})`;
+    }
+    if (it.kind === "paper") { c.setAttribute("fill", paint); }
+    else { c.setAttribute("fill", "#E9ECE8"); c.setAttribute("stroke", paint); c.setAttribute("stroke-width", "2"); }
     g.append(c);
     if (it.kind === "abs") {
       const a = document.createElementNS(NS, "a");
@@ -159,22 +197,35 @@
 
   gHubs.append(core);
   hubs.forEach((h) => {
-    const g = document.createElementNS(NS, "g"); g.setAttribute("class", "m-hub"); g.setAttribute("data-theme", h.t.id);
-    const d = document.createElementNS(NS, "circle"); d.setAttribute("class", "hub-dot"); d.setAttribute("cx", h.x); d.setAttribute("cy", h.y); d.setAttribute("r", 4);
+    const g = document.createElementNS(NS, "g"); g.setAttribute("class", "m-hub" + (h.sec ? " m-sec" : "")); g.setAttribute("data-theme", h.t.id);
+    const d = document.createElementNS(NS, "circle"); d.setAttribute("class", "hub-dot"); d.setAttribute("cx", h.x); d.setAttribute("cy", h.y); d.setAttribute("r", h.sec ? 7 : 4);
+    if (h.sec) d.style.stroke = COL[h.t.id];
     const t = document.createElementNS(NS, "text");
+    if (h.sec) { // secondary category: small ring, label underneath in its own colour
+      const cs = Math.cos(h.a); t.setAttribute("x", h.x + (narrow ? (cs > 0 ? -14 : 14) : 0)); t.setAttribute("y", h.y + (narrow ? 8 : 26)); t.setAttribute("text-anchor", narrow ? (cs > 0 ? "end" : "start") : "middle"); t.textContent = h.t.short; t.style.fill = COL[h.t.id];
+      g.append(d, t); gHubs.append(g); return;
+    }
     const right = !narrow && Math.cos(h.a) > 0.2, left = !narrow && Math.cos(h.a) < -0.2;
     if (narrow) { t.setAttribute("x", h.x + Math.cos(h.a) * 82); t.setAttribute("y", h.y + Math.sin(h.a) * 82 + 8); } // label sits outside its cluster
     else { t.setAttribute("x", h.x + (right ? 12 : left ? -12 : 0)); t.setAttribute("y", h.y + (Math.sin(h.a) < -0.5 ? -14 : Math.sin(h.a) > 0.5 ? 28 : 6)); }
     t.setAttribute("text-anchor", right ? "start" : left ? "end" : "middle");
-    t.textContent = h.t.short;
+    const parts = h.t.short.split(" & ");
+    if (parts.length === 2) { // two-word areas go on two lines so they stay clear of the nodes
+      const x = t.getAttribute("x"), t1 = document.createElementNS(NS, "tspan"), t2 = document.createElementNS(NS, "tspan");
+      t1.setAttribute("x", x); t1.textContent = parts[0]; t2.setAttribute("x", x); t2.setAttribute("dy", "1.15em"); t2.textContent = "& " + parts[1];
+      t.append(t1, t2);
+    } else t.textContent = h.t.short;
     g.append(d, t); gHubs.append(g);
+    // keep every label inside the drawing (long names near the edges get nudged in)
+    const fit = () => { try { const bb = t.getBBox(), pad = 6; let dx = 0; if (bb.x < pad) dx = pad - bb.x; else if (bb.x + bb.width > VW - pad) dx = VW - pad - bb.x - bb.width; if (dx) [t, ...t.children].forEach((n) => n.setAttribute("x", +n.getAttribute("x") + dx)); } catch (e) {} };
+    requestAnimationFrame(fit); if (document.fonts) document.fonts.ready.then(fit); // re-fit once the web font has loaded
   });
 
   // Legend doubles as a filter
   let activeTheme = null;
   const legend = $("#legend");
   legend.innerHTML = S.themes.map((t) => {
-    const np = S.papers.filter((p) => p.theme === t.id).length, na = abstracts.filter((a) => a.theme === t.id).length;
+    const np = S.papers.filter((p) => p.theme === t.id || p.also === t.id).length, na = abstracts.filter((a) => a.theme === t.id || a.also === t.id).length;
     return `<li><button aria-pressed="false" data-t="${t.id}"><i class="sw" style="background:${COL[t.id]}"></i>${t.name}<span class="ct">${[np ? np + (np > 1 ? " papers" : " paper") : "", na ? na + (na > 1 ? " abstracts" : " abstract") : ""].filter(Boolean).join(" · ")}</span></button></li>`;
   }).join("");
   // Each research area leads to its papers (or, with no paper yet, to its abstracts)
@@ -190,15 +241,17 @@
 
   function highlight(id) {
     svg.classList.toggle("dim", !!id);
-    svg.querySelectorAll("[data-theme]").forEach((el) => el.classList.toggle("hl", el.dataset.theme === id));
+    svg.querySelectorAll("[data-theme]").forEach((el) => el.classList.toggle("hl", el.dataset.theme === id || (!!id && el.dataset.also === id)));
   }
 
   // Signal pulses travel from hub to paper, one every ~3s, only while the map is on screen
   let pulseTimer = 0;
   function pulse() {
     const it = items[(Math.random() * items.length) | 0], h = hubOf(it.theme);
-    const c = document.createElementNS(NS, "circle"); c.setAttribute("r", 3); c.setAttribute("class", "m-pulse");
+    const c = document.createElementNS(NS, "circle"); c.setAttribute("r", 3.5); c.setAttribute("class", "m-pulse"); c.setAttribute("fill", COL[it.theme]); c.style.color = COL[it.theme];
     gPulse.append(c);
+    setTimeout(() => { it.link.classList.add("lit"); setTimeout(() => it.link.classList.remove("lit"), 900); }, 500);
+    if (it.link2) setTimeout(() => { it.link2.classList.add("lit"); setTimeout(() => it.link2.classList.remove("lit"), 900); }, 1100);
     const t0 = performance.now(), dur = 1600;
     (function f(t) {
       const k = Math.min(1, (t - t0) / dur), e = 1 - Math.pow(1 - k, 3);
@@ -218,10 +271,11 @@
       c.animate([{ transform: `translate(${h.x - it.x}px, ${h.y - it.y}px) scale(0.4)`, opacity: 0 }, { transform: "none", opacity: 1 }],
         { duration: 700, delay: 40 + i * 18, easing: "cubic-bezier(0.23, 1, 0.32, 1)", fill: "backwards" });
       it.link.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 500, delay: 40 + i * 18, fill: "backwards" });
+      if (it.link2) it.link2.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 700, delay: 500 + i * 18, fill: "backwards" });
     });
   }
   new IntersectionObserver((es) => {
-    if (es[0].isIntersecting) { enter(); if (!reduce && !pulseTimer) pulseTimer = setInterval(pulse, 2800); }
+    if (es[0].isIntersecting) { enter(); if (!reduce && !pulseTimer) pulseTimer = setInterval(pulse, 1100); }
     else { clearInterval(pulseTimer); pulseTimer = 0; }
   }, { threshold: 0.35 }).observe(stage);
 

@@ -4,7 +4,8 @@
 
 window.SITE = {
   themes: [
-    { id: "epilepsy", name: "Epilepsy & sleep", short: "Epilepsy" },
+    { id: "epilepsy", name: "Epilepsy", short: "Epilepsy" },
+    { id: "sleep", name: "Sleep", short: "Sleep", secondary: true },
     { id: "immuno", name: "Neuroimmunology", short: "Neuroimmunology" },
     { id: "dementia", name: "Dementia & cognition", short: "Dementia" },
     { id: "stroke", name: "Stroke & neurocritical care", short: "Stroke" },
@@ -20,7 +21,7 @@ window.SITE = {
       obj: "msSleep",
       doi: "10.1007/s10072-026-09567-3",
       stats: [["27", "randomised trials"], ["1,264", "participants in the meta-analysis"], ["−2.46", "points on the PSQI vs controls"]],
-      theme: "immuno",
+      theme: "immuno", also: "sleep",
       year: 2026,
       type: "Systematic review & meta-analysis",
       title: "Sleep disturbances in multiple sclerosis: a systematic review and meta-analysis of pharmacological and non-pharmacological interventions",
@@ -93,7 +94,7 @@ window.SITE = {
       obj: "sleep",
       doi: "10.1177/13872877261504983",
       stats: [["12", "randomised trials"], ["936", "participants"], ["6", "sleep outcomes compared"]],
-      theme: "dementia",
+      theme: "dementia", also: "sleep",
       year: 2026,
       type: "Systematic review & meta-analysis",
       title: "Pharmacological and non-pharmacological management of sleep disturbances in Alzheimer's disease: a systematic review and meta-analysis",
@@ -240,7 +241,7 @@ window.SITE = {
       place: "USA",
       year: 2026,
       items: [
-        { theme: "headache", code: "CP1", title: "Prevalence and phenotypes of headache after ischaemic stroke: a systematic review and meta-analysis", url: "https://headachejournal.onlinelibrary.wiley.com/doi/epdf/10.1111/head.70117" }
+        { theme: "headache", also: "stroke", code: "CP1", title: "Prevalence and phenotypes of headache after ischaemic stroke: a systematic review and meta-analysis", url: "https://headachejournal.onlinelibrary.wiley.com/doi/epdf/10.1111/head.70117" }
       ]
     },
     {
@@ -249,7 +250,7 @@ window.SITE = {
       place: "Switzerland",
       year: 2026,
       items: [
-        { theme: "movement", code: "EPV-0292", title: "Effectiveness of interventions for cognitive enhancement in Down syndrome: a network meta-analysis", url: "https://onlinelibrary.wiley.com/doi/10.1111/ene.70630" }
+        { theme: "movement", also: "dementia", code: "EPV-0292", title: "Effectiveness of interventions for cognitive enhancement in Down syndrome: a network meta-analysis", url: "https://onlinelibrary.wiley.com/doi/10.1111/ene.70630" }
       ]
     },
     {
@@ -268,7 +269,7 @@ window.SITE = {
       place: "USA",
       year: 2024,
       items: [
-        { theme: "stroke", code: "Abstract 4141299", title: "Cannabis use and cardiovascular evaluation of stroke and myocardial infarction risk", url: "https://www.ahajournals.org/doi/10.1161/circ.150.suppl_1.4141299" }
+        { theme: "stroke", also: "other", code: "Abstract 4141299", title: "Cannabis use and cardiovascular evaluation of stroke and myocardial infarction risk", url: "https://www.ahajournals.org/doi/10.1161/circ.150.suppl_1.4141299" }
       ]
     },
     {

@@ -903,3 +903,18 @@ body.dragging, body.dragging * { user-select: none; -webkit-user-select: none; }
   #mapSvg .m-core text { font-size: 12px; letter-spacing: 0.08em; }
 }
 
+
+/* v18: livelier research map: links tinted by area, flowing spokes, more frequent pulses */
+.m-link { stroke-opacity: 0.6; stroke-width: 1.5; transition: stroke-opacity 0.5s var(--ease-out), stroke-width 0.5s var(--ease-out); }
+.m-link.lit { stroke-opacity: 0.95; stroke-width: 1.8; transition-duration: 0.15s; }
+.m-link.hl { stroke-opacity: 0.8; }
+.dim .m-link:not(.hl) { stroke-opacity: 0.08; }
+.m-spoke { stroke-opacity: 0.35; stroke-width: 1.2; }
+.m-flow { stroke-opacity: 0.9; stroke-width: 2.2; stroke-linecap: round; animation: spokeFlow 2.4s linear infinite; }
+@keyframes spokeFlow { to { stroke-dashoffset: -32; } }
+.m-pulse { filter: drop-shadow(0 0 4px currentColor); }
+@media (prefers-reduced-motion: reduce) { .m-flow { animation: none; } }
+
+/* secondary categories (cut across diseases, e.g. Sleep) */
+.m-sec .hub-dot { fill: #E9ECE8; stroke-width: 2; stroke-dasharray: 3 2.5; }
+.m-sec text { font-size: 17px; letter-spacing: 0.01em; }
