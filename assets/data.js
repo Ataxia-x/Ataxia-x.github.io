@@ -220,6 +220,15 @@ window.SITE = {
   /* Conference abstracts. Years and venues as listed in the CV. */
   meetings: [
     {
+      name: "Alzheimer's Association International Conference",
+      short: "AAIC",
+      place: "London, UK",
+      year: 2026,
+      items: [
+        { theme: "dementia", title: "Anti-inflammatory therapies fail to improve cognition in Alzheimer's disease: evidence from randomised controlled trials", url: "https://doi.org/10.1002/alz71968_010519" }
+      ]
+    },
+    {
       name: "American Academy of Neurology Annual Meeting",
       short: "AAN",
       place: "Chicago, USA",
